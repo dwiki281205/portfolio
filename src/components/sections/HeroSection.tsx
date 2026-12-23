@@ -226,7 +226,7 @@ export function HeroSection() {
                 repeatType: "mirror",
                 ease: "easeInOut",
               }}
-              className="mb-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/25 bg-surface px-3.5 py-2 backdrop-blur-md sm:mb-7 sm:rounded-full sm:px-4 sm:py-1.5"
+              className="mb-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/25 bg-surface px-3.5 py-2 sm:mb-7 sm:rounded-full sm:px-4 sm:py-1.5 md:backdrop-blur-md"
             >
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00F5A0] opacity-75" />
@@ -262,7 +262,7 @@ export function HeroSection() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-                  className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/25 bg-surface px-3.5 py-1.5 font-mono text-xs font-medium text-ink shadow-[0_0_18px_rgba(0,245,160,0.08)] backdrop-blur-md sm:rounded-full sm:px-4 sm:text-sm"
+                  className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-400/25 bg-surface px-3.5 py-1.5 font-mono text-xs font-medium text-ink shadow-sm sm:rounded-full sm:px-4 sm:text-sm md:shadow-[0_0_18px_rgba(0,245,160,0.08)] md:backdrop-blur-md"
                 >
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D9F5]" />
                   <span className="break-words">{currentTagline}</span>
@@ -310,7 +310,7 @@ export function HeroSection() {
                   download
                   whileTap={{ scale: 0.93 }}
                   transition={TAP_SPRING}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full border border-emerald-400/30 bg-surface px-6 py-2.5 text-sm font-semibold text-ink backdrop-blur-md transition-all hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(0,217,245,0.16)] sm:w-auto"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-full border border-emerald-400/30 bg-surface px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-cyan-400/60 hover:shadow-[0_0_20px_rgba(0,217,245,0.16)] sm:w-auto md:backdrop-blur-md"
                 >
                   <ArrowDownToLine className="h-4 w-4 text-accent" />
                   <span>Unduh CV</span>
@@ -552,7 +552,7 @@ export function HeroSection() {
                     whileHover={{ scale: 1.06, y: -2 }}
                     whileTap={{ scale: 0.93 }}
                     transition={TAP_SPRING}
-                    className="relative inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-emerald-400/40 bg-white/95 px-4 py-2 font-mono text-xs font-semibold text-ink shadow-[0_0_20px_rgba(0,245,160,0.2)] backdrop-blur-md transition-colors hover:border-cyan-400/70 dark:bg-[#0B1522]/95"
+                    className="relative inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-emerald-400/40 bg-white px-4 py-2 font-mono text-xs font-semibold text-ink shadow-md transition-colors hover:border-cyan-400/70 dark:bg-[#0B1522] md:bg-white/95 md:shadow-[0_0_20px_rgba(0,245,160,0.2)] md:backdrop-blur-md dark:md:bg-[#0B1522]/95"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#00F5A0]" />
                     <span>Say Hi</span>
@@ -593,7 +593,7 @@ export function HeroSection() {
                     }}
                     whileDrag={{ scale: 1.08, zIndex: 30 }}
                     transition={TAP_SPRING}
-                    className="inline-flex min-h-[38px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-emerald-400/30 bg-surface px-3.5 py-1.5 font-mono text-[11px] font-medium text-ink shadow-[0_0_14px_rgba(0,245,160,0.12)] backdrop-blur-md active:cursor-grabbing"
+                    className="inline-flex min-h-[38px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-emerald-400/30 bg-white px-3.5 py-1.5 font-mono text-[11px] font-medium text-ink shadow-sm active:cursor-grabbing dark:bg-[#0B1522]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#00F5A0]" />
                     <span>{pill.label}</span>

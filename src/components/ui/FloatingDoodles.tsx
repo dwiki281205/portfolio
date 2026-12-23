@@ -83,7 +83,7 @@ export function FloatingDoodles({ variant = "hero" }: FloatingDoodlesProps) {
               repeatType: "mirror",
               ease: "easeInOut",
             }}
-            className="rounded-lg border border-emerald-400/25 bg-[#0B1522]/70 px-2.5 py-1 font-mono text-[11px] font-medium text-[#00F5A0] backdrop-blur-md"
+            className="rounded-lg border border-emerald-400/25 bg-[#0B1522] px-2.5 py-1 font-mono text-[11px] font-medium text-[#00F5A0] md:bg-[#0B1522]/70 md:backdrop-blur-md"
           >
             {"{ }"}
           </motion.div>

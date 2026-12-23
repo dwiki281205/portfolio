@@ -56,6 +56,7 @@ const TAP_SPRING = { type: "spring", stiffness: 350, damping: 18 } as const;
 
 interface ParallaxProjectImageProps {
   project: ProjectItem;
+  isDesktop: boolean;
   canUsePointerEffects: boolean;
   prefersReducedMotion: boolean;
   onOpenPreview: (projectId: string) => void;
@@ -67,6 +68,7 @@ interface ParallaxProjectImageProps {
  */
 function ParallaxProjectImage({
   project,
+  isDesktop,
   canUsePointerEffects,
   prefersReducedMotion,
   onOpenPreview,
@@ -90,6 +92,8 @@ function ParallaxProjectImage({
   const rawCursorY = useMotionValue(0);
   const smoothCursorX = useSpring(rawCursorX, { stiffness: 360, damping: 24 });
   const smoothCursorY = useSpring(rawCursorY, { stiffness: 360, damping: 24 });
+
+  const enableDesktopParallax = isDesktop && !prefersReducedMotion;
 
   const handleImagePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!canUsePointerEffects || !frameRef.current) return;
@@ -119,17 +123,13 @@ function ParallaxProjectImage({
       >
         <motion.div
           style={
-            prefersReducedMotion
-              ? undefined
-              : { y: imageParallaxY, scale: imageScrollScale }
+            enableDesktopParallax
+              ? { y: imageParallaxY, scale: imageScrollScale }
+              : undefined
           }
-          className={
-            prefersReducedMotion
-              ? "relative h-full w-full"
-              : "relative -top-[7%] h-[114%] w-full"
-          }
+          className="relative h-full w-full md:-top-[7%] md:h-[114%] motion-reduce:top-0 motion-reduce:h-full"
         >
-          <div className="relative h-full w-full transition-transform duration-700 ease-out group-hover:scale-105 group-active:scale-105">
+          <div className="relative h-full w-full md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-105">
             <SafeImage
               src={project.image}
               alt={`Screenshot ${project.title}`}
@@ -166,7 +166,7 @@ function ParallaxProjectImage({
         )}
 
         {!canUsePointerEffects && (
-          <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#050B14]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#00F5A0] backdrop-blur-md">
+          <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#050B14]/92 px-3 py-1 font-mono text-[11px] font-medium text-[#00F5A0]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#00D9F5]" />
             <span>Preview ↗</span>
           </div>
@@ -200,19 +200,28 @@ function StackedProjectCard({
   const cardRef = useRef<HTMLElement>(null);
 
   const isLast = index === total - 1;
-  const targetScale = isLast ? 1 : 1 - (total - index) * 0.045;
+  const desktopTargetScale = isLast ? 1 : 1 - (total - index) * 0.045;
+  const mobileTargetScale = isLast
+    ? 1
+    : Math.max(0.95, 1 - (total - 1 - index) * 0.01);
   const startRange = total > 1 ? index / total : 0;
 
   const rawScale = useTransform(
     scrollYProgress,
     [startRange, 1],
-    [1, targetScale]
+    [1, desktopTargetScale]
   );
   const smoothScale = useSpring(rawScale, {
     stiffness: 220,
     damping: 26,
     restDelta: 0.001,
   });
+
+  const mobileScale = useTransform(
+    scrollYProgress,
+    [startRange, 1],
+    [1, mobileTargetScale]
+  );
 
   const dimOpacity = useTransform(
     scrollYProgress,
@@ -241,57 +250,55 @@ function StackedProjectCard({
     normY.set(0);
   };
 
-  const stickyTop = isDesktop
-    ? `calc(84px + ${index * 18}px)`
-    : `calc(72px + ${index * 12}px)`;
-
   return (
     <div
-      className="sticky mb-12 last:mb-0 md:mb-20"
-      style={{
-        top: stickyTop,
-        zIndex: index + 1,
-      }}
+      className="sticky top-[var(--stack-top-mob)] mb-12 last:mb-0 md:top-[var(--stack-top-desk)] md:mb-20"
+      style={
+        {
+          "--stack-top-mob": `${72 + index * 10}px`,
+          "--stack-top-desk": `${84 + index * 18}px`,
+          zIndex: index + 1,
+        } as React.CSSProperties
+      }
     >
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 60 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.15 }}
-        transition={{ type: "spring", stiffness: 220, damping: 22 }}
-      >
-        <motion.div
-          style={
-            prefersReducedMotion
-              ? undefined
-              : { scale: smoothScale, transformOrigin: "top center" }
-          }
-          className="relative"
-        >
-          <ScrollVelocitySkew maxSkew={1.5}>
-            <motion.article
-              ref={cardRef}
-              onPointerMove={handleCardPointerMove}
-              onPointerLeave={handleCardPointerLeave}
-              style={
-                canUsePointerEffects
-                  ? {
-                      transformPerspective: 1100,
-                      rotateX,
-                      rotateY,
-                    }
-                  : undefined
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                scale: isDesktop ? smoothScale : mobileScale,
+                z: 0,
+                transformOrigin: "top center",
               }
-              className="sleek-card group relative grid grid-cols-1 overflow-hidden rounded-2xl border border-emerald-400/25 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-emerald-400/60 hover:shadow-[0_0_32px_rgba(0,245,160,0.2)] lg:grid-cols-12"
-            >
-              {/* Image Side (7 cols on lg) */}
-              <div className="min-w-0 border-b border-emerald-400/15 lg:col-span-7 lg:border-b-0 lg:border-r">
-                <ParallaxProjectImage
-                  project={project}
-                  canUsePointerEffects={canUsePointerEffects}
-                  prefersReducedMotion={prefersReducedMotion}
-                  onOpenPreview={onOpenPreview}
-                />
-              </div>
+        }
+        className="relative will-change-transform [backface-visibility:hidden]"
+      >
+        <ScrollVelocitySkew maxSkew={1.5}>
+          <motion.article
+            ref={cardRef}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            style={
+              canUsePointerEffects
+                ? {
+                    transformPerspective: 1100,
+                    rotateX,
+                    rotateY,
+                  }
+                : undefined
+            }
+            className="group relative grid grid-cols-1 overflow-hidden rounded-2xl border border-emerald-400/25 bg-white shadow-lg transition-colors duration-300 dark:bg-[#0A1421] md:bg-white/88 md:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] md:backdrop-blur-md md:hover:border-emerald-400/60 md:hover:shadow-[0_0_32px_rgba(0,245,160,0.2)] dark:md:bg-[#0B1522]/80 lg:grid-cols-12"
+          >
+            {/* Image Side (7 cols on lg) */}
+            <div className="min-w-0 border-b border-emerald-400/15 lg:col-span-7 lg:border-b-0 lg:border-r">
+              <ParallaxProjectImage
+                project={project}
+                isDesktop={isDesktop}
+                canUsePointerEffects={canUsePointerEffects}
+                prefersReducedMotion={prefersReducedMotion}
+                onOpenPreview={onOpenPreview}
+              />
+            </div>
 
               {/* Content Side (5 cols on lg) */}
               <div className="flex min-w-0 flex-col justify-between p-4 sm:p-6 lg:col-span-5 lg:p-7">
@@ -383,13 +390,12 @@ function StackedProjectCard({
                 <motion.div
                   aria-hidden="true"
                   style={{ opacity: dimOpacity }}
-                  className="pointer-events-none absolute inset-0 z-30 rounded-2xl bg-[#050B14]"
+                  className="pointer-events-none absolute inset-0 z-30 hidden rounded-2xl bg-[#050B14] md:block"
                 />
               )}
             </motion.article>
           </ScrollVelocitySkew>
         </motion.div>
-      </motion.div>
     </div>
   );
 }
@@ -517,7 +523,7 @@ export function ProjectsSection() {
     <div
       role="tablist"
       aria-label="Filter kategori proyek"
-      className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-emerald-400/20 bg-surface p-1.5 backdrop-blur-md"
+      className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-emerald-400/20 bg-surface p-1.5 md:backdrop-blur-md"
     >
       {FILTER_OPTIONS.map((filter) => {
         const isActive = activeFilter === filter;

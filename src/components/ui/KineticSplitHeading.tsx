@@ -51,7 +51,7 @@ export function KineticSplitHeading({
           style={enableDrift ? { x: driftRight } : undefined}
           className="will-change-transform"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-surface px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted backdrop-blur-md sm:px-4 sm:py-1.5 sm:text-xs">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-surface px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted sm:px-4 sm:py-1.5 sm:text-xs md:backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#00F5A0] shadow-[0_0_8px_#00F5A0]" />
             <span>{eyebrow}</span>
           </span>

@@ -136,8 +136,8 @@ export function Navbar() {
       <header
         className={`sticky top-0 z-50 w-full max-w-full overflow-x-clip transition-colors duration-300 ${
           scrolled
-            ? "border-b border-emerald-400/20 bg-bg/85 backdrop-blur-md"
-            : "border-b border-transparent bg-bg/55 backdrop-blur-md"
+            ? "border-b border-emerald-400/20 bg-bg/96 md:bg-bg/85 md:backdrop-blur-md"
+            : "border-b border-transparent bg-bg/92 md:bg-bg/55 md:backdrop-blur-md"
         }`}
       >
         <div className="mx-auto flex h-16 w-full max-w-full items-center justify-between gap-2 px-4 sm:px-6 lg:max-w-6xl lg:px-8">
@@ -206,7 +206,7 @@ export function Navbar() {
                   ? "Aktifkan Light Mode"
                   : "Aktifkan Dark Mode"
               }
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/25 bg-surface text-ink backdrop-blur-md transition-colors hover:border-cyan-400/50 hover:shadow-[0_0_14px_rgba(0,217,245,0.2)] md:h-9 md:w-9"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/25 bg-surface text-ink transition-colors hover:border-cyan-400/50 hover:shadow-[0_0_14px_rgba(0,217,245,0.2)] md:h-9 md:w-9 md:backdrop-blur-md"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mounted && theme === "light" ? (
@@ -253,7 +253,7 @@ export function Navbar() {
               transition={{ type: "spring", stiffness: 350, damping: 18 }}
               aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={mobileOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/25 bg-surface text-ink backdrop-blur-md transition-colors hover:border-cyan-400/50 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-400/25 bg-surface text-ink transition-colors hover:border-cyan-400/50 lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />

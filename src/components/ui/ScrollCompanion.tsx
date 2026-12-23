@@ -28,87 +28,8 @@ const STAR_SPARKS = [
   { id: 5, label: "💚", x: -12, y: -44, color: "" },
 ] as const;
 
-export function ScrollCompanion() {
-  const prefersReducedMotion = useReducedMotion();
-  const isDesktop = useIsDesktop();
-  const { scrollY, scrollYProgress } = useScroll();
-  const scrollVelocity = useVelocity(scrollY);
-  const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastBubbleRef = useRef<string>("Halo! Scroll yuk 👇");
-
-  const [bubbleText, setBubbleText] = useState("Halo! Scroll yuk 👇");
-  const [jumpKey, setJumpKey] = useState(0);
-  const [mobileBubbleOpen, setMobileBubbleOpen] = useState(false);
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 24,
-    restDelta: 0.001,
-  });
-
-  const mascotTop = useTransform(smoothProgress, [0, 1], ["4%", "88%"]);
-
-  const rawTilt = useTransform(scrollVelocity, [-2400, 0, 2400], [-14, 0, 14]);
-  const mascotTilt = useSpring(rawTilt, {
-    stiffness: 200,
-    damping: 20,
-    mass: 0.6,
-  });
-
-  useEffect(() => {
-    return () => {
-      if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const elements = SECTION_SPEECH.map((item) => ({
-      el: document.getElementById(item.id),
-      bubble: item.bubble,
-    })).filter(
-      (entry): entry is { el: HTMLElement; bubble: string } =>
-        entry.el !== null
-    );
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const match = elements.find((item) => item.el === entry.target);
-            if (match && match.bubble !== lastBubbleRef.current) {
-              lastBubbleRef.current = match.bubble;
-              setBubbleText(match.bubble);
-              setMobileBubbleOpen(true);
-              if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
-              bubbleTimerRef.current = setTimeout(() => {
-                setMobileBubbleOpen(false);
-              }, 2000);
-            }
-          }
-        }
-      },
-      { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 }
-    );
-
-    for (const item of elements) {
-      observer.observe(item.el);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleMascotClick = () => {
-    setJumpKey((prev) => prev + 1);
-    setMobileBubbleOpen(true);
-    if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
-    bubbleTimerRef.current = setTimeout(() => {
-      setMobileBubbleOpen(false);
-    }, 2200);
-  };
-
-  const mascotSvg = (size: number) => (
+function MascotSvg({ size }: { size: number }) {
+  return (
     <svg
       width={size}
       height={size}
@@ -169,97 +90,154 @@ export function ScrollCompanion() {
       />
     </svg>
   );
+}
 
-  /* Mobile (< md): Continuous gentle bobbing, scroll-velocity tilt, auto-show 2s bubble on section change */
-  if (!isDesktop) {
-    return (
-      <div
-        aria-label="Maskot pemandu scroll"
-        className="fixed bottom-4 right-3 z-40 flex items-center"
-      >
-        <AnimatePresence>
-          {mobileBubbleOpen && (
-            <motion.div
-              key={`mob-bubble-${bubbleText}`}
-              initial={{ opacity: 0, x: 10, scale: 0.9 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 8, scale: 0.9 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="sleek-card mr-2.5 max-w-[190px] truncate rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-ink shadow-[0_0_16px_rgba(0,245,160,0.2)]"
-            >
-              {bubbleText}
-            </motion.div>
-          )}
-        </AnimatePresence>
+function StarSparkBurst({
+  jumpKey,
+  sizeClass,
+}: {
+  jumpKey: number;
+  sizeClass: string;
+}) {
+  if (jumpKey <= 0) return null;
 
-        <motion.div
-          animate={prefersReducedMotion ? undefined : { y: [-3, 3] }}
+  return (
+    <div
+      key={jumpKey}
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 top-1/2 z-50"
+    >
+      {STAR_SPARKS.map((spark) => (
+        <motion.span
+          key={spark.id}
+          initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
+          animate={{
+            x: spark.x,
+            y: spark.y,
+            scale: [0.6, 1.3, 0.7],
+            opacity: [1, 1, 0],
+          }}
           transition={{
             type: "tween",
-            duration: 2.1,
-            repeat: Infinity,
-            repeatType: "mirror",
-            ease: "easeInOut",
+            duration: 0.75,
+            ease: [0.22, 1, 0.36, 1],
           }}
-          style={prefersReducedMotion ? undefined : { rotate: mascotTilt }}
-          className="relative"
+          className={`absolute select-none ${sizeClass} ${spark.color}`}
         >
-          {jumpKey > 0 && (
-            <div
-              key={jumpKey}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-50"
-            >
-              {STAR_SPARKS.map((spark) => (
-                <motion.span
-                  key={spark.id}
-                  initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
-                  animate={{
-                    x: spark.x,
-                    y: spark.y,
-                    scale: [0.6, 1.25, 0.7],
-                    opacity: [1, 1, 0],
-                  }}
-                  transition={{
-                    type: "tween",
-                    duration: 0.75,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className={`absolute text-xs select-none ${spark.color}`}
-                >
-                  {spark.label}
-                </motion.span>
-              ))}
-            </div>
-          )}
+          {spark.label}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
 
-          <motion.button
-            type="button"
-            onClick={handleMascotClick}
-            key={`mob-jump-${jumpKey}`}
-            initial={jumpKey > 0 ? { y: 0, scale: 1 } : false}
-            animate={
-              jumpKey > 0
-                ? { y: [0, -16, 0], scale: [1, 1.15, 1] }
-                : undefined
-            }
-            whileTap={{ scale: 0.88 }}
-            transition={{
-              type: "tween",
-              duration: 0.4,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            aria-label={`Maskot bot: ${bubbleText}. Ketuk untuk lihat pesan!`}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#0B1522]/90 shadow-[0_0_16px_rgba(0,245,160,0.25)] backdrop-blur-md"
+interface CompanionViewProps {
+  bubbleText: string;
+  jumpKey: number;
+  mobileBubbleOpen: boolean;
+  prefersReducedMotion: boolean;
+  onMascotClick: () => void;
+}
+
+function MobileScrollCompanion({
+  bubbleText,
+  jumpKey,
+  mobileBubbleOpen,
+  prefersReducedMotion,
+  onMascotClick,
+}: CompanionViewProps) {
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const mascotTilt = useTransform(
+    scrollVelocity,
+    [-2400, 0, 2400],
+    [-12, 0, 12]
+  );
+
+  return (
+    <div
+      aria-label="Maskot pemandu scroll"
+      className="fixed bottom-4 right-3 z-40 flex items-center"
+    >
+      <AnimatePresence>
+        {mobileBubbleOpen && (
+          <motion.div
+            key={`mob-bubble-${bubbleText}`}
+            initial={{ opacity: 0, x: 10, scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 8, scale: 0.9 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="mr-2.5 max-w-[190px] truncate rounded-full border border-emerald-400/35 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-ink shadow-md dark:bg-[#0A1421]"
           >
-            {mascotSvg(22)}
-          </motion.button>
-        </motion.div>
-      </div>
-    );
-  }
+            {bubbleText}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-  /* Desktop (md+): Vertical neon rail + scroll-following mascot + speech bubble */
+      <motion.div
+        animate={prefersReducedMotion ? undefined : { y: [-3, 3] }}
+        transition={{
+          type: "tween",
+          duration: 2.1,
+          repeat: Infinity,
+          repeatType: "mirror",
+          ease: "easeInOut",
+        }}
+        style={prefersReducedMotion ? undefined : { rotate: mascotTilt }}
+        className="relative"
+      >
+        <StarSparkBurst jumpKey={jumpKey} sizeClass="text-xs" />
+
+        <motion.button
+          type="button"
+          onClick={onMascotClick}
+          key={`mob-jump-${jumpKey}`}
+          initial={jumpKey > 0 ? { y: 0, scale: 1 } : false}
+          animate={
+            jumpKey > 0
+              ? { y: [0, -16, 0], scale: [1, 1.15, 1] }
+              : undefined
+          }
+          whileTap={{ scale: 0.88 }}
+          transition={{
+            type: "tween",
+            duration: 0.4,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          aria-label={`Maskot bot: ${bubbleText}. Ketuk untuk lihat pesan!`}
+          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#0B1522] shadow-md"
+        >
+          <MascotSvg size={22} />
+        </motion.button>
+      </motion.div>
+    </div>
+  );
+}
+
+function DesktopScrollCompanion({
+  bubbleText,
+  jumpKey,
+  prefersReducedMotion,
+  onMascotClick,
+}: Omit<CompanionViewProps, "mobileBubbleOpen">) {
+  const { scrollY, scrollYProgress } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  const mascotTop = useTransform(smoothProgress, [0, 1], ["4%", "88%"]);
+
+  const rawTilt = useTransform(scrollVelocity, [-2400, 0, 2400], [-14, 0, 14]);
+  const mascotTilt = useSpring(rawTilt, {
+    stiffness: 200,
+    damping: 20,
+    mass: 0.6,
+  });
+
   return (
     <div
       aria-label="Maskot pemandu scroll"
@@ -294,38 +272,11 @@ export function ScrollCompanion() {
             </motion.div>
           </AnimatePresence>
 
-          {jumpKey > 0 && (
-            <div
-              key={jumpKey}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-50"
-            >
-              {STAR_SPARKS.map((spark) => (
-                <motion.span
-                  key={spark.id}
-                  initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
-                  animate={{
-                    x: spark.x,
-                    y: spark.y,
-                    scale: [0.6, 1.35, 0.7],
-                    opacity: [1, 1, 0],
-                  }}
-                  transition={{
-                    type: "tween",
-                    duration: 0.75,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className={`absolute text-sm select-none ${spark.color}`}
-                >
-                  {spark.label}
-                </motion.span>
-              ))}
-            </div>
-          )}
+          <StarSparkBurst jumpKey={jumpKey} sizeClass="text-sm" />
 
           <motion.button
             type="button"
-            onClick={handleMascotClick}
+            onClick={onMascotClick}
             key={`jump-${jumpKey}`}
             initial={jumpKey > 0 ? { y: 0, scale: 1 } : false}
             animate={
@@ -343,10 +294,95 @@ export function ScrollCompanion() {
             aria-label={`Maskot bot: ${bubbleText}. Klik untuk lompat!`}
             className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#0B1522]/90 shadow-[0_0_20px_rgba(0,245,160,0.28)] backdrop-blur-md transition-colors hover:border-cyan-400/70"
           >
-            {mascotSvg(28)}
+            <MascotSvg size={28} />
           </motion.button>
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export function ScrollCompanion() {
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const isDesktop = useIsDesktop();
+  const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastBubbleRef = useRef<string>("Halo! Scroll yuk 👇");
+
+  const [bubbleText, setBubbleText] = useState("Halo! Scroll yuk 👇");
+  const [jumpKey, setJumpKey] = useState(0);
+  const [mobileBubbleOpen, setMobileBubbleOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const elements = SECTION_SPEECH.map((item) => ({
+      el: document.getElementById(item.id),
+      bubble: item.bubble,
+    })).filter(
+      (entry): entry is { el: HTMLElement; bubble: string } =>
+        entry.el !== null
+    );
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const match = elements.find((item) => item.el === entry.target);
+            if (match && match.bubble !== lastBubbleRef.current) {
+              lastBubbleRef.current = match.bubble;
+              setBubbleText(match.bubble);
+              setMobileBubbleOpen(true);
+              if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+              bubbleTimerRef.current = setTimeout(() => {
+                setMobileBubbleOpen(false);
+              }, 2000);
+            }
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 }
+    );
+
+    for (const item of elements) {
+      observer.observe(item.el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleMascotClick = () => {
+    setJumpKey((prev) => prev + 1);
+    setMobileBubbleOpen(true);
+    if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    bubbleTimerRef.current = setTimeout(() => {
+      setMobileBubbleOpen(false);
+    }, 2200);
+  };
+
+  if (!isDesktop) {
+    return (
+      <MobileScrollCompanion
+        bubbleText={bubbleText}
+        jumpKey={jumpKey}
+        mobileBubbleOpen={mobileBubbleOpen}
+        prefersReducedMotion={prefersReducedMotion}
+        onMascotClick={handleMascotClick}
+      />
+    );
+  }
+
+  return (
+    <DesktopScrollCompanion
+      bubbleText={bubbleText}
+      jumpKey={jumpKey}
+      prefersReducedMotion={prefersReducedMotion}
+      onMascotClick={handleMascotClick}
+    />
   );
 }

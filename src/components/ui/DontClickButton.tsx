@@ -261,7 +261,7 @@ export function DontClickButton({
             duration: 0.35,
             ease: "easeInOut",
           }}
-          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-4 font-mono text-xs font-medium backdrop-blur-md transition-all ${
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-4 font-mono text-xs font-medium transition-colors md:backdrop-blur-md ${
             fullWidth ? "w-full" : ""
           } ${
             isOverdrive

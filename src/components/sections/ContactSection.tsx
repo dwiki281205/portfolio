@@ -162,7 +162,7 @@ export function ContactSection() {
                         damping: 18,
                       }}
                       aria-label="Salin alamat email"
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs font-medium transition-all sm:min-h-[34px] sm:px-3.5 sm:py-1.5 ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs font-medium transition-colors sm:min-h-[34px] sm:px-3.5 sm:py-1.5 ${
                         copied
                           ? "border-emerald-400/60 bg-gradient-to-r from-[#00F5A0] to-[#00D9F5] font-bold text-[#050B14]"
                           : "border-emerald-400/25 bg-surface-muted/70 text-ink hover:border-cyan-400/55"
@@ -290,7 +290,7 @@ export function ContactSection() {
               onClick={scrollToTop}
               whileTap={{ scale: 0.93 }}
               transition={{ type: "spring", stiffness: 350, damping: 18 }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-400/25 bg-surface px-4 py-2 font-mono text-xs font-medium text-ink backdrop-blur-md transition-all hover:border-cyan-400/55 hover:text-[#00F5A0] hover:shadow-[0_0_16px_rgba(0,245,160,0.2)] sm:min-h-[36px] sm:py-1.5"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-400/25 bg-surface px-4 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-cyan-400/55 hover:text-[#00F5A0] hover:shadow-[0_0_16px_rgba(0,245,160,0.2)] sm:min-h-[36px] sm:py-1.5 md:backdrop-blur-md"
             >
               <span>Kembali ke atas</span>
               <ArrowUp className="h-3.5 w-3.5" />

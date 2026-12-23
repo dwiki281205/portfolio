@@ -7,6 +7,7 @@
   --bg-end: #EAF5F0;
   --surface: rgba(255, 255, 255, 0.88);
   --surface-solid: #FFFFFF;
+  --surface-mobile: #FFFFFF;
   --surface-muted: #E3F1EC;
   --ink: #0B1522;
   --muted: #475569;
@@ -24,6 +25,7 @@
   --bg-end: #061A17;
   --surface: rgba(11, 21, 34, 0.8);
   --surface-solid: #0B1522;
+  --surface-mobile: #0A1421;
   --surface-muted: #0E1F2A;
   --ink: #F1F5F9;
   --muted: #94A3B8;
@@ -91,17 +93,23 @@ body {
   max-width: 100%;
   overflow-x: clip;
   background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Single GPU-composited ambient backdrop instead of background-attachment: fixed on body */
+.ambient-backdrop {
+  background-color: var(--bg);
   background-image:
     radial-gradient(ellipse 55% 40% at 8% 6%, rgba(0, 245, 160, 0.07), transparent 70%),
     radial-gradient(ellipse 50% 40% at 92% 94%, rgba(0, 217, 245, 0.06), transparent 70%),
     radial-gradient(var(--grid-dot) 1px, transparent 1px),
     linear-gradient(155deg, var(--bg) 0%, var(--bg-end) 100%);
   background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
-  background-attachment: fixed, fixed, scroll, fixed;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 ::selection {
@@ -109,9 +117,15 @@ body {
   color: #050B14;
 }
 
-/* Ultra-subtle grain overlay */
+/* Ultra-subtle grain overlay (desktop only to prevent mobile SVG filter lag) */
 .paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 767px) {
+  .paper-grain {
+    display: none;
+  }
 }
 
 /* Subtle architectural grid for fallback previews */
@@ -121,22 +135,66 @@ body {
   background-size: 24px 24px;
 }
 
-/* Neon glass card */
+/* Neon glass card: solid & crisp on mobile, blurred glass on desktop */
 .sleek-card {
-  background-color: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--surface-mobile);
   border-width: 1px;
   border-color: var(--border);
   transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.3s ease;
 }
 
-.sleek-card:hover {
-  border-color: var(--border-hover);
-  box-shadow: 0 0 25px rgba(0, 245, 160, 0.12);
+@media (min-width: 768px) {
+  .sleek-card {
+    background-color: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .sleek-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 0 25px rgba(0, 245, 160, 0.12);
+  }
+}
+
+/* GPU-only CSS marquee animations for zero JS scroll load on mobile */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 22s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 24s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
 }
 
 /* Mascot blink animation */

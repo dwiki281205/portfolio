@@ -12,7 +12,7 @@ export function RotatingStamp({ className = "" }: RotatingStampProps) {
   return (
     <div
       aria-hidden="true"
-      className={`relative flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/30 bg-[#0B1522]/85 shadow-[0_0_24px_rgba(0,245,160,0.18)] backdrop-blur-md select-none sm:h-24 sm:w-24 md:h-28 md:w-28 ${className}`}
+      className={`relative flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/30 bg-[#0B1522] shadow-md select-none sm:h-24 sm:w-24 md:h-28 md:w-28 md:bg-[#0B1522]/85 md:shadow-[0_0_24px_rgba(0,245,160,0.18)] md:backdrop-blur-md ${className}`}
     >
       <motion.svg
         viewBox="0 0 120 120"

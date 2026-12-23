@@ -94,7 +94,7 @@ function SkillPill({ skill, categoryIndex, skillIndex }: SkillPillProps) {
           mass: 0.65,
           delay: categoryIndex * 0.04 + skillIndex * 0.025,
         }}
-        className={`min-h-[40px] cursor-pointer select-none rounded-xl border px-3.5 py-2 font-mono text-xs font-medium transition-all ${
+        className={`min-h-[40px] cursor-pointer select-none rounded-xl border px-3.5 py-2 font-mono text-xs font-medium transition-colors ${
           glowFlash
             ? "border-[#00F5A0] bg-[#00F5A0]/15 text-accent shadow-[0_0_22px_rgba(0,245,160,0.55)]"
             : "border-emerald-400/20 bg-surface-muted/70 text-ink hover:border-cyan-400/60 hover:text-accent hover:shadow-[0_0_18px_rgba(0,245,160,0.28)]"

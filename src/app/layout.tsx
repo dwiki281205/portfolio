@@ -80,7 +80,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="relative min-h-screen w-full max-w-full overflow-x-clip bg-bg text-ink antialiased selection:bg-[#00F5A0] selection:text-[#050B14]">
         <div
           aria-hidden="true"
-          className="paper-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.03]"
+          className="ambient-backdrop pointer-events-none fixed inset-0 -z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="paper-grain pointer-events-none fixed inset-0 z-[60] hidden opacity-[0.03] md:block"
         />
         <ThemeProvider>
           <SmoothScrollProvider>

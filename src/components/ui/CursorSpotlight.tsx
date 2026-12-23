@@ -51,7 +51,7 @@ export function CursorSpotlight() {
       style={{
         background: theme === "light" ? lightSpotlight : darkSpotlight,
       }}
-      className="pointer-events-none fixed inset-0 z-[1] transition-opacity duration-500"
+      className="pointer-events-none fixed inset-0 z-[1] hidden transition-opacity duration-500 [@media(pointer:fine)]:block"
     />
   );
 }
